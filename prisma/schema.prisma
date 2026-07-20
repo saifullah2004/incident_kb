@@ -1,0 +1,59 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  admin
+  user
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role
+  is_active    Boolean       @default(true)
+  created_at   DateTime      @default(now())
+  reports      Report[]      @relation("UserReports")
+  activityLogs ActivityLog[]
+
+  @@map("users")
+}
+
+model Report {
+  id                  Int           @id @default(autoincrement())
+  title               String
+  description         String        @db.Text
+  category            String        // e.g. bug, error, security attack, malicious file, other
+  solution            String        @db.Text
+  file_url            String?       @db.VarChar(255)
+  created_by          Int
+  is_deleted_by_user  Boolean       @default(false)
+  is_deleted_by_admin Boolean       @default(false)
+  created_at          DateTime      @default(now())
+  updated_at          DateTime      @updatedAt
+  
+  user                User          @relation("UserReports", fields: [created_by], references: [id], onDelete: Cascade)
+  activityLogs        ActivityLog[]
+
+  @@map("reports")
+}
+
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  action     String   // e.g. "created_report", "soft_deleted_report", "admin_deleted_report", "created_user", "deactivated_user"
+  report_id  Int?
+  timestamp  DateTime @default(now())
+
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  report     Report?  @relation(fields: [report_id], references: [id], onDelete: Cascade)
+
+  @@map("activity_log")
+}
