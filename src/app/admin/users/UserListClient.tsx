@@ -143,18 +143,18 @@ export default function UserListClient({ users, currentUser }: UserListClientPro
 
       {/* Users table */}
       <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold uppercase tracking-wider">
-                <th className="px-6 py-4">Employee</th>
-                <th className="px-6 py-4">Role</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 hidden md:table-cell">Created At</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+        <div className="overflow-x-auto max-h-[415px] overflow-y-auto">
+          <table className="w-full text-left border-collapse relative">
+            <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 shadow-xs">
+              <tr className="text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                <th className="px-6 py-3.5 bg-slate-50">Employee</th>
+                <th className="px-6 py-3.5 bg-slate-50">Role</th>
+                <th className="px-6 py-3.5 bg-slate-50">Status</th>
+                <th className="px-6 py-3.5 bg-slate-50 hidden md:table-cell">Created At</th>
+                <th className="px-6 py-3.5 bg-slate-50 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 bg-white">
               {filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-slate-400">
