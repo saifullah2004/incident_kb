@@ -246,17 +246,17 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
 
       {/* Logs Table */}
       <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold uppercase tracking-wider">
-                <th className="px-6 py-4">Timestamp</th>
-                <th className="px-6 py-4">Employee</th>
-                <th className="px-6 py-4">Action</th>
-                <th className="px-6 py-4">Detail Description</th>
+        <div className="overflow-x-auto max-h-[330px] overflow-y-auto">
+          <table className="w-full text-left border-collapse relative">
+            <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 shadow-xs">
+              <tr className="text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                <th className="px-6 py-3.5 bg-slate-50">Timestamp</th>
+                <th className="px-6 py-3.5 bg-slate-50">Employee</th>
+                <th className="px-6 py-3.5 bg-slate-50">Action</th>
+                <th className="px-6 py-3.5 bg-slate-50">Detail Description</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 bg-white">
               {filteredLogs.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-12 text-center text-slate-400">
