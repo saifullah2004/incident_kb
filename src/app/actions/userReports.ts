@@ -53,12 +53,12 @@ export async function createUserReportAction(prevState: any, formData: FormData)
         return { error: 'File size must be under 5MB.' };
       }
 
-      // Safe extensions white-list
-      const allowedExtensions = ['.png', '.jpg', '.jpeg', '.pdf', '.txt', '.zip', '.log', '.docx'];
+      // Safe extensions white-list: PDF and Word documents only
+      const allowedExtensions = ['.pdf', '.doc', '.docx'];
       const fileExtension = path.extname(file.name).toLowerCase();
       
       if (!allowedExtensions.includes(fileExtension)) {
-        return { error: 'Upload rejected. Only images (PNG, JPG), PDFs, documents (DOCX), logs, text, and zip files are allowed.' };
+        return { error: 'Upload rejected. Only PDF and Word documents (.pdf, .doc, .docx) are allowed.' };
       }
 
       // Ensure directory exists

@@ -13,7 +13,15 @@ export default function NewReportForm() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+      if (!['.pdf', '.doc', '.docx'].includes(ext)) {
+        alert('Invalid file format. Please select a PDF or Word document (.pdf, .doc, .docx).');
+        e.target.value = '';
+        setSelectedFile(null);
+        return;
+      }
+      setSelectedFile(file);
     } else {
       setSelectedFile(null);
     }
@@ -118,7 +126,7 @@ export default function NewReportForm() {
           {/* File attachment */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">
-              File Attachment / Screenshot (Optional)
+              Upload Report
             </label>
             
             <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-200 border-dashed rounded-xl bg-slate-50/50 hover:border-slate-300 transition-colors">
@@ -129,11 +137,12 @@ export default function NewReportForm() {
                     htmlFor="file-upload"
                     className="relative cursor-pointer rounded-md font-semibold text-sky-600 hover:text-sky-700 focus-within:outline-none focus-within:ring-2 focus-within:ring-sky-500"
                   >
-                    <span>Upload a file</span>
+                    <span>Upload Report</span>
                     <input
                       id="file-upload"
                       name="file"
                       type="file"
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       className="sr-only"
                       onChange={handleFileChange}
                     />
@@ -141,7 +150,7 @@ export default function NewReportForm() {
                   <p className="pl-1">or drag and drop</p>
                 </div>
                 <p className="text-[10px] text-slate-400">
-                  PNG, JPG, PDF, ZIP, TXT or LOG up to 5MB
+                  PDF or Word documents (.pdf, .doc, .docx) up to 5MB
                 </p>
 
                 {selectedFile && (
