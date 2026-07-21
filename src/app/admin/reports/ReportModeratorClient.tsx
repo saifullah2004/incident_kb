@@ -19,7 +19,8 @@ import {
   AlertTriangle,
   CheckCircle,
   Loader2,
-  Filter
+  Filter,
+  ChevronDown
 } from 'lucide-react';
 
 interface Report {
@@ -136,21 +137,21 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
       case 'malicious file':
         return 'bg-orange-50 text-orange-700 border border-orange-200';
       case 'bug':
-        return 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+        return 'bg-amber-50 text-amber-700 border border-amber-200';
       case 'error':
-        return 'bg-sky-50 text-sky-700 border border-sky-200';
+        return 'bg-orange-50 text-orange-700 border border-orange-200';
       default:
         return 'bg-slate-100 text-slate-700 border border-slate-200';
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 flex flex-col h-full min-h-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-            <ShieldAlert className="h-8 w-8 text-sky-600" />
+            <ShieldAlert className="h-8 w-8 text-orange-600" />
             Knowledge Moderation
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -181,7 +182,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
           onClick={() => setActiveTab('active')}
           className={`px-6 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'active'
-              ? 'border-sky-600 text-sky-600'
+              ? 'border-orange-600 text-orange-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -191,7 +192,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
           onClick={() => setActiveTab('archived')}
           className={`px-6 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeTab === 'archived'
-              ? 'border-sky-600 text-sky-600'
+              ? 'border-orange-600 text-orange-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -211,35 +212,37 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
             placeholder="Search reports title, content, users..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="block w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all text-sm shadow-xs"
+            className="block w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all text-sm shadow-xs"
           />
         </div>
 
         {/* Category filter */}
-        <div className="relative w-full sm:w-48 flex items-center gap-2">
+        <div className="relative w-full sm:w-52 flex items-center gap-2">
           <Filter className="h-4 w-4 text-slate-400 shrink-0" />
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="block w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all text-sm appearance-none cursor-pointer shadow-xs"
-          >
-            <option value="all">All Categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c.charAt(0).toUpperCase() + c.slice(1)}
-              </option>
-            ))}
-          </select>
+          <div className="relative flex-1">
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="block w-full px-3 py-2 pr-8 bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all text-sm appearance-none cursor-pointer shadow-xs"
+            >
+              <option value="all">All Categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c.charAt(0).toUpperCase() + c.slice(1)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+          </div>
         </div>
       </div>
 
       {/* Reports Feed list */}
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-6 overflow-y-auto flex-1 min-h-0 pr-1 pb-4">
         {filteredReports.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-2xl py-16 text-center text-slate-400 shadow-sm">
-            <FileText className="h-12 w-12 mx-auto mb-3 opacity-40 animate-pulse" />
-            <p className="text-base font-semibold text-slate-700">No incident reports found.</p>
-            <p className="text-sm text-slate-500 mt-1">Try modifying your search query or filter tags.</p>
+            <ShieldAlert className="h-12 w-12 mx-auto mb-3 opacity-40" />
+            <p className="text-base font-semibold text-slate-700">No matching reports found.</p>
           </div>
         ) : (
           filteredReports.map((report) => (
@@ -262,7 +265,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                 <p className="text-sm text-slate-600 line-clamp-2">{report.description}</p>
                 
                 {report.file_url && (
-                  <div className="inline-flex items-center gap-1.5 text-xs text-sky-700 font-semibold bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">
+                  <div className="inline-flex items-center gap-1.5 text-xs text-orange-700 font-semibold bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">
                     <FileText className="h-3.5 w-3.5" />
                     Attachment included
                   </div>
@@ -283,7 +286,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                   <>
                     <button
                       onClick={() => setEditingReport(report)}
-                      className="inline-flex items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-all cursor-pointer"
+                      className="inline-flex items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-orange-600 hover:bg-orange-50 transition-all cursor-pointer"
                       title="Edit report"
                     >
                       <Edit2 className="h-5 w-5" />
@@ -359,7 +362,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
 
             <div className="p-6 overflow-y-auto space-y-6 flex-1 text-sm text-slate-700">
               <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-4">
-                <span>By {viewingReport.user.name} ({viewingReport.user.email})</span>
+                <span>Logged by {viewingReport.user.name} ({viewingReport.user.email})</span>
                 <span>Created {new Date(viewingReport.created_at).toLocaleString()}</span>
               </div>
 
@@ -382,7 +385,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Attachment</h4>
                   <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                     <div className="flex items-center gap-3">
-                      <FileText className="h-5 w-5 text-sky-600" />
+                      <FileText className="h-5 w-5 text-orange-600" />
                       <span className="text-xs font-medium text-slate-700 truncate max-w-[250px] sm:max-w-sm">
                         {viewingReport.file_url.split('/').pop()}
                       </span>
@@ -392,7 +395,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold rounded-lg border border-sky-200 transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-semibold rounded-lg border border-orange-200 transition-all"
                     >
                       <Download className="h-4 w-4" />
                       Download
@@ -420,7 +423,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl max-h-[90vh] shadow-2xl flex flex-col overflow-hidden relative">
             <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 bg-slate-50">
               <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <Edit2 className="h-5 w-5 text-sky-600" />
+                <Edit2 className="h-5 w-5 text-orange-600" />
                 Edit Incident Report
               </h3>
               <button
@@ -452,7 +455,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                       type="text"
                       required
                       defaultValue={editingReport.title}
-                      className="block w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all text-sm"
+                      className="block w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm"
                     />
                   </div>
 
@@ -463,7 +466,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                     <select
                       name="category"
                       defaultValue={editingReport.category}
-                      className="block w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all text-sm appearance-none cursor-pointer"
+                      className="block w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm appearance-none cursor-pointer"
                     >
                       {categories.map((cat) => (
                         <option key={cat} value={cat}>
@@ -483,7 +486,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                     rows={5}
                     required
                     defaultValue={editingReport.description}
-                    className="block w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all text-sm leading-relaxed"
+                    className="block w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm leading-relaxed"
                   />
                 </div>
 
@@ -512,7 +515,7 @@ export default function ReportModeratorClient({ reports }: ReportModeratorClient
                 <button
                   type="submit"
                   disabled={isEditPending}
-                  className="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-sm font-semibold rounded-xl transition-all disabled:opacity-50 disabled:pointer-events-none gap-2 shadow-sm cursor-pointer"
+                  className="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-sm font-semibold rounded-xl transition-all disabled:opacity-50 disabled:pointer-events-none gap-2 shadow-sm cursor-pointer"
                 >
                   {isEditPending ? (
                     <>

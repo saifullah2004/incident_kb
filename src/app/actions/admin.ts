@@ -29,6 +29,12 @@ export async function createUserAction(prevState: any, formData: FormData) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Strict email format validation
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(normalizedEmail)) {
+      return { error: 'Please enter a valid email address (e.g. employee@gmail.com).' };
+    }
+
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email: normalizedEmail }

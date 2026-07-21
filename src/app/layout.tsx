@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Incident Knowledge Base",
+  title: "Incident Report Tracker",
   description: "Internal company tool for logging and searching incidents, bugs, and errors.",
 };
 

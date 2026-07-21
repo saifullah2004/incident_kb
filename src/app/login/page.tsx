@@ -9,25 +9,24 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background radial soft light glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.1),transparent_50%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.08),transparent_40%)] pointer-events-none" />
+    <main 
+      className="flex min-h-screen items-center justify-center bg-slate-900 bg-cover bg-center bg-no-repeat px-4 py-12 sm:px-6 lg:px-8 relative overflow-hidden"
+      style={{ backgroundImage: "url('/login-bg.png')" }}
+    >
+      {/* Soft overlay for high legibility */}
+      <div className="absolute inset-0 bg-slate-950/30 backdrop-blur-[1px] pointer-events-none" />
 
       <div className="w-full max-w-md space-y-8 relative z-10">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 shadow-md">
-            <Lock className="h-8 w-8" />
+          <div className="bg-white/90 backdrop-blur-md p-3 rounded-2xl shadow-lg mb-3">
+            <img src="/logo.png" alt="Inotech Solution Incident Report" className="h-20 sm:h-24 w-auto max-w-full object-contain" />
           </div>
-          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">
-            Incident KB
-          </h1>
-          <p className="mt-2 text-sm font-medium text-slate-600">
+          <p className="text-sm font-semibold text-slate-100 drop-shadow-md">
             Internal Knowledge Base & Incident Management
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-3xl p-8 shadow-xl backdrop-blur-sm">
+        <div className="bg-white/95 border border-white/40 rounded-3xl p-8 shadow-2xl backdrop-blur-md">
           <form action={formAction} className="space-y-6">
             {state?.error && (
               <div className="flex items-center gap-3 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
@@ -51,7 +50,7 @@ export default function LoginPage() {
                   autoComplete="email"
                   required
                   placeholder="name@company.com"
-                  className="block w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all text-sm shadow-sm"
+                  className="block w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm shadow-sm"
                 />
               </div>
             </div>
@@ -71,7 +70,7 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   required
                   placeholder="••••••••"
-                  className="block w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all text-sm shadow-sm"
+                  className="block w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-sm shadow-sm"
                 />
                 <button
                   type="button"
@@ -87,7 +86,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isPending}
-                className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none shadow-md hover:shadow-lg cursor-pointer"
+                className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none shadow-md hover:shadow-lg cursor-pointer"
               >
                 {isPending ? (
                   <span className="flex items-center gap-2">

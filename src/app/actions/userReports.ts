@@ -26,6 +26,8 @@ async function ensureUser() {
 }
 
 export async function createUserReportAction(prevState: any, formData: FormData) {
+  const isDraft = formData.get('is_draft') === 'true';
+
   try {
     const session = await ensureUser();
 
@@ -35,22 +37,26 @@ export async function createUserReportAction(prevState: any, formData: FormData)
     const solution = formData.get('solution') as string;
     const file = formData.get('file') as File | null;
 
-    if (!title || !category || !description || !solution) {
-      return { error: 'All fields (title, category, description, solution) are required.' };
+    if (isDraft) {
+      if (!title || !title.trim()) {
+        return { error: 'Please enter an Incident Title to save a draft.' };
+      }
+    } else {
+      if (!title || !category || !description || !solution || !file || file.size === 0) {
+        return { error: 'All fields (title, category, description, solution, and report attachment file) are required.' };
+      }
     }
 
     const categories = ['bug', 'error', 'security attack', 'malicious file', 'other'];
-    if (!categories.includes(category)) {
-      return { error: 'Invalid report category.' };
-    }
+    const validCategory = category && categories.includes(category) ? category : 'other';
 
     let fileUrl: string | null = null;
 
     // Handle secure file upload
     if (file && file.size > 0) {
-      // Limit file size (5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        return { error: 'File size must be under 5MB.' };
+      // Limit file size (10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        return { error: 'File size must be under 10MB.' };
       }
 
       // Safe extensions white-list: PDF and Word documents only
@@ -81,21 +87,23 @@ export async function createUserReportAction(prevState: any, formData: FormData)
     const newReport = await prisma.report.create({
       data: {
         title: title.trim(),
-        category,
-        description: description.trim(),
-        solution: solution.trim(),
+        category: validCategory,
+        description: description ? description.trim() : '',
+        solution: solution ? solution.trim() : '',
         file_url: fileUrl,
         created_by: session.id,
+        is_draft: isDraft,
         is_deleted_by_user: false,
         is_deleted_by_admin: false,
       }
     });
 
     // Log action
-    await logActivity(session.id, 'created_report', newReport.id);
+    await logActivity(session.id, isDraft ? 'created_draft' : 'created_report', newReport.id);
 
     revalidatePath('/user/dashboard');
     revalidatePath('/user/reports');
+    revalidatePath('/user/reports/drafts');
   } catch (error: any) {
     if (error && error.digest && error.digest.startsWith('NEXT_REDIRECT')) {
       throw error;
@@ -104,12 +112,19 @@ export async function createUserReportAction(prevState: any, formData: FormData)
     return { error: error.message || 'An unexpected error occurred.' };
   }
 
-  // Redirect to reports list upon success
-  redirect('/user/reports');
+  // Redirect appropriately
+  if (isDraft) {
+    redirect('/user/reports/drafts');
+  } else {
+    redirect('/user/reports');
+  }
 }
 
 export async function updateUserReportAction(prevState: any, formData: FormData) {
   const id = parseInt(formData.get('id') as string);
+  const actionType = formData.get('action_type') as string; // 'save_draft', 'publish', or undefined/default
+  const file = formData.get('file') as File | null;
+
   try {
     const session = await ensureUser();
 
@@ -118,8 +133,8 @@ export async function updateUserReportAction(prevState: any, formData: FormData)
     const description = formData.get('description') as string;
     const solution = formData.get('solution') as string;
 
-    if (isNaN(id) || !title || !category || !description || !solution) {
-      return { error: 'All fields are required.' };
+    if (isNaN(id)) {
+      return { error: 'Invalid report ID.' };
     }
 
     // Fetch existing report
@@ -136,22 +151,79 @@ export async function updateUserReportAction(prevState: any, formData: FormData)
       return { error: 'Access denied: You can only edit your own reports.' };
     }
 
+    const isPublishing = actionType === 'publish' || (existing.is_draft && actionType !== 'save_draft');
+
+    if (isPublishing) {
+      if (!title || !title.trim() || !category || !description || !description.trim() || !solution || !solution.trim()) {
+        return { error: 'All fields (title, category, description, solution) are required to publish the report.' };
+      }
+      if (!existing.file_url && (!file || file.size === 0)) {
+        return { error: 'A report attachment file (.pdf, .doc, .docx) is required to publish.' };
+      }
+    } else {
+      if (!title || !title.trim()) {
+        return { error: 'Incident Title is required.' };
+      }
+    }
+
+    let fileUrl = existing.file_url;
+
+    // Handle new file upload if provided
+    if (file && file.size > 0) {
+      if (file.size > 10 * 1024 * 1024) {
+        return { error: 'File size must be under 10MB.' };
+      }
+
+      const allowedExtensions = ['.pdf', '.doc', '.docx'];
+      const fileExtension = path.extname(file.name).toLowerCase();
+      
+      if (!allowedExtensions.includes(fileExtension)) {
+        return { error: 'Upload rejected. Only PDF and Word documents (.pdf, .doc, .docx) are allowed.' };
+      }
+
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+      await fs.mkdir(uploadDir, { recursive: true });
+
+      const safeFilename = `${crypto.randomUUID()}${fileExtension}`;
+      const filePath = path.join(uploadDir, safeFilename);
+
+      const fileBytes = await file.arrayBuffer();
+      const buffer = Buffer.from(fileBytes);
+      await fs.writeFile(filePath, buffer);
+
+      fileUrl = `/uploads/${safeFilename}`;
+    }
+
+    const categories = ['bug', 'error', 'security attack', 'malicious file', 'other'];
+    const validCategory = category && categories.includes(category) ? category : existing.category;
+
+    const newIsDraft = isPublishing ? false : existing.is_draft;
+
     // Update
     await prisma.report.update({
       where: { id },
       data: {
         title: title.trim(),
-        category,
-        description: description.trim(),
-        solution: solution.trim(),
+        category: validCategory,
+        description: description ? description.trim() : '',
+        solution: solution ? solution.trim() : '',
+        file_url: fileUrl,
+        is_draft: newIsDraft,
       }
     });
 
     // Log action
-    await logActivity(session.id, 'updated_report', id);
+    await logActivity(session.id, isPublishing ? 'published_report' : 'updated_report', id);
 
     revalidatePath('/user/dashboard');
     revalidatePath('/user/reports');
+    revalidatePath('/user/reports/drafts');
+
+    if (newIsDraft) {
+      redirect('/user/reports/drafts');
+    } else {
+      redirect('/user/reports');
+    }
   } catch (error: any) {
     if (error && error.digest && error.digest.startsWith('NEXT_REDIRECT')) {
       throw error;
@@ -159,9 +231,6 @@ export async function updateUserReportAction(prevState: any, formData: FormData)
     console.error('Update report action error:', error);
     return { error: error.message || 'An unexpected error occurred.' };
   }
-
-  // Redirect back to reports on success
-  redirect('/user/reports');
 }
 
 export async function softDeleteUserReportAction(reportId: number) {
@@ -193,9 +262,81 @@ export async function softDeleteUserReportAction(reportId: number) {
 
     revalidatePath('/user/dashboard');
     revalidatePath('/user/reports');
+    revalidatePath('/user/reports/drafts');
     return { success: 'Report retracted from public view.' };
   } catch (error: any) {
     console.error('Soft delete report action error:', error);
     return { error: error.message || 'Failed to delete report.' };
+  }
+}
+
+export async function publishDraftUserReportAction(reportId: number) {
+  try {
+    const session = await ensureUser();
+
+    const report = await prisma.report.findUnique({
+      where: { id: reportId }
+    });
+
+    if (!report) {
+      return { error: 'Draft report not found.' };
+    }
+
+    if (report.created_by !== session.id) {
+      return { error: 'Access denied: You can only publish your own drafts.' };
+    }
+
+    // Ensure draft is complete before publishing
+    if (!report.title || !report.category || !report.description || !report.solution || !report.file_url) {
+      return { error: 'Draft cannot be published until all required fields (Title, Category, Description, Solution, Attachment) are completed. Please edit the draft first.' };
+    }
+
+    // Update draft to published
+    await prisma.report.update({
+      where: { id: reportId },
+      data: { is_draft: false }
+    });
+
+    await logActivity(session.id, 'published_report', reportId);
+
+    revalidatePath('/user/dashboard');
+    revalidatePath('/user/reports');
+    revalidatePath('/user/reports/drafts');
+    return { success: 'Draft successfully published to Knowledge Feed.' };
+  } catch (error: any) {
+    console.error('Publish draft action error:', error);
+    return { error: error.message || 'Failed to publish draft.' };
+  }
+}
+
+export async function deleteDraftUserReportAction(reportId: number) {
+  try {
+    const session = await ensureUser();
+
+    const report = await prisma.report.findUnique({
+      where: { id: reportId }
+    });
+
+    if (!report) {
+      return { error: 'Draft report not found.' };
+    }
+
+    if (report.created_by !== session.id) {
+      return { error: 'Access denied: You can only delete your own drafts.' };
+    }
+
+    await prisma.report.delete({
+      where: { id: reportId }
+    });
+
+    await logActivity(session.id, 'deleted_draft', reportId);
+
+    revalidatePath('/user/dashboard');
+    revalidatePath('/user/reports');
+    revalidatePath('/user/reports/drafts');
+    return { success: 'Draft report permanently deleted.' };
+  } catch (error: any) {
+    console.error('Delete draft action error:', error);
+    return { error: error.message || 'Failed to delete draft.' };
   }
 }

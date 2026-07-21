@@ -8,7 +8,8 @@ import {
   User as UserIcon, 
   Activity, 
   Database,
-  RefreshCw
+  RefreshCw,
+  ChevronDown
 } from 'lucide-react';
 
 interface Log {
@@ -100,9 +101,9 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
   const getActionBadgeClass = (action: string) => {
     switch (action) {
       case 'created_report':
-        return 'bg-sky-50 text-sky-700 border border-sky-200';
+        return 'bg-orange-50 text-orange-700 border border-orange-200';
       case 'updated_report':
-        return 'bg-teal-50 text-teal-700 border border-teal-200';
+        return 'bg-amber-50 text-amber-700 border border-amber-200';
       case 'soft_deleted_report':
         return 'bg-amber-50 text-amber-700 border border-amber-200';
       case 'admin_deleted_report':
@@ -110,7 +111,7 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
       case 'restored_report':
         return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
       case 'created_user':
-        return 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+        return 'bg-orange-50 text-orange-700 border border-orange-200';
       case 'activated_user':
         return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
       case 'deactivated_user':
@@ -127,12 +128,12 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 flex flex-col h-full min-h-0">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
-            <History className="h-8 w-8 text-sky-600" />
+            <History className="h-8 w-8 text-orange-600" />
             Audit Logs
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -158,7 +159,7 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search user, action, target..."
-                className="block w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-xs transition-all"
+                className="block w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white text-xs transition-all"
               />
             </div>
           </div>
@@ -173,7 +174,7 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
               <select
                 value={selectedUser}
                 onChange={(e) => setSelectedUser(e.target.value)}
-                className="block w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-xs transition-all appearance-none cursor-pointer"
+                className="block w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white text-xs transition-all appearance-none cursor-pointer"
               >
                 <option value="all">All Employees</option>
                 {users.map((u) => (
@@ -182,6 +183,7 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
                   </option>
                 ))}
               </select>
+              <ChevronDown className="absolute right-3 h-4 w-4 text-slate-400 pointer-events-none" />
             </div>
           </div>
 
@@ -195,7 +197,7 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
               <select
                 value={selectedAction}
                 onChange={(e) => setSelectedAction(e.target.value)}
-                className="block w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-xs transition-all appearance-none cursor-pointer"
+                className="block w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white text-xs transition-all appearance-none cursor-pointer"
               >
                 <option value="all">All Actions</option>
                 {actionsList.map((a) => (
@@ -204,6 +206,7 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
                   </option>
                 ))}
               </select>
+              <ChevronDown className="absolute right-3 h-4 w-4 text-slate-400 pointer-events-none" />
             </div>
           </div>
 
@@ -245,8 +248,8 @@ export default function ActivityLogClient({ logs, users }: ActivityLogClientProp
       </div>
 
       {/* Logs Table */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto max-h-[330px] overflow-y-auto">
+      <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm flex-1 flex flex-col min-h-0">
+        <div className="overflow-x-auto overflow-y-auto flex-1">
           <table className="w-full text-left border-collapse relative">
             <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 shadow-xs">
               <tr className="text-slate-600 text-xs font-semibold uppercase tracking-wider">

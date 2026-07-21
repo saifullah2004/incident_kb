@@ -15,7 +15,8 @@ import {
   ShieldAlert, 
   FolderOpen,
   Download,
-  X
+  X,
+  FileEdit
 } from 'lucide-react';
 
 interface Report {
@@ -26,6 +27,7 @@ interface Report {
   solution: string;
   file_url: string | null;
   created_by: number;
+  is_draft?: boolean;
   is_deleted_by_user: boolean;
   is_deleted_by_admin: boolean;
   created_at: string;
@@ -46,7 +48,8 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
   const [isDeletingLoading, setIsDeletingLoading] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const activeReports = reports.filter((r) => !r.is_deleted_by_user);
+  const activeReports = reports.filter((r) => !r.is_deleted_by_user && !r.is_draft);
+  const draftReportsCount = reports.filter((r) => r.is_draft && !r.is_deleted_by_user).length;
   const softDeletedReportsCount = reports.filter((r) => r.is_deleted_by_user).length;
 
   useEffect(() => {
@@ -78,16 +81,16 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
       case 'malicious file':
         return 'bg-orange-50 text-orange-700 border border-orange-200';
       case 'bug':
-        return 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+        return 'bg-amber-50 text-amber-700 border border-amber-200';
       case 'error':
-        return 'bg-sky-50 text-sky-700 border border-sky-200';
+        return 'bg-orange-50 text-orange-700 border border-orange-200';
       default:
         return 'bg-slate-100 text-slate-700 border border-slate-200';
     }
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 flex flex-col h-full min-h-0">
       {/* Notifications */}
       {notification && (
         <div className={`fixed top-4 right-4 z-50 flex items-center gap-3 px-5 py-4 rounded-xl border shadow-xl animate-in slide-in-from-top-5 duration-300 ${
@@ -115,14 +118,25 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex items-center justify-between">
           <div className="space-y-2">
             <span className="text-sm font-medium text-slate-600">My Active Incidents</span>
             <p className="text-3xl font-extrabold text-slate-900">{activeReports.length}</p>
           </div>
-          <div className="p-4 rounded-xl border border-sky-200 bg-sky-50 text-sky-600">
+          <div className="p-4 rounded-xl border border-orange-200 bg-orange-50 text-orange-600">
             <FileText className="h-6 w-6" />
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-slate-600">My Draft Reports</span>
+            <p className="text-3xl font-extrabold text-slate-900">{draftReportsCount}</p>
+            <p className="text-[10px] text-slate-500 font-medium">Saved, unpublished drafts</p>
+          </div>
+          <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+            <FileEdit className="h-6 w-6" />
           </div>
         </div>
 
@@ -141,37 +155,37 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
         <div className="grid grid-cols-2 gap-4 lg:col-span-1">
           <Link
             href="/user/reports/new"
-            className="flex flex-col items-center justify-center p-4 bg-sky-50/60 border border-sky-200 hover:bg-sky-50 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all text-center gap-2 group cursor-pointer shadow-xs"
+            className="flex flex-col items-center justify-center p-4 bg-orange-50/60 border border-orange-200 hover:bg-orange-50 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all text-center gap-2 group cursor-pointer shadow-xs"
           >
-            <PlusCircle className="h-6 w-6 text-sky-600 group-hover:animate-pulse" />
+            <PlusCircle className="h-6 w-6 text-orange-600 group-hover:animate-pulse" />
             <span className="text-xs font-semibold text-slate-800">Log Incident</span>
           </Link>
           <Link
             href="/user/reports"
             className="flex flex-col items-center justify-center p-4 bg-white border border-slate-200 hover:bg-slate-50 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all text-center gap-2 group cursor-pointer shadow-xs"
           >
-            <Search className="h-6 w-6 text-slate-500 group-hover:text-sky-600" />
+            <Search className="h-6 w-6 text-slate-500 group-hover:text-orange-600" />
             <span className="text-xs font-semibold text-slate-800">Search Feed</span>
           </Link>
         </div>
       </div>
 
       {/* Reports Feed list */}
-      <div className="space-y-4">
+      <div className="space-y-4 flex-1 flex flex-col min-h-0">
         <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
           <FileText className="h-5 w-5 text-indigo-600" />
           My Logged Incident Articles
         </h2>
 
-        <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold uppercase tracking-wider">
-                  <th className="px-6 py-4">Title</th>
-                  <th className="px-6 py-4">Category</th>
-                  <th className="px-6 py-4">Created Date</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+        <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm flex-1 flex flex-col min-h-0">
+          <div className="overflow-x-auto overflow-y-auto flex-1">
+            <table className="w-full text-left border-collapse relative">
+              <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 shadow-xs">
+                <tr className="text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                  <th className="px-6 py-4 bg-slate-50">Title</th>
+                  <th className="px-6 py-4 bg-slate-50">Category</th>
+                  <th className="px-6 py-4 bg-slate-50">Created Date</th>
+                  <th className="px-6 py-4 bg-slate-50 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -212,7 +226,7 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
                         </button>
                         <Link
                           href={`/user/reports/${report.id}/edit`}
-                          className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-50 border border-slate-200 hover:bg-sky-50 hover:text-sky-600 text-slate-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-50 border border-slate-200 hover:bg-orange-50 hover:text-orange-600 text-slate-600 transition-colors cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="h-4 w-4" />
@@ -279,7 +293,7 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Attachment</h4>
                   <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                     <div className="flex items-center gap-3">
-                      <FileText className="h-5 w-5 text-sky-600" />
+                      <FileText className="h-5 w-5 text-orange-600" />
                       <span className="text-xs font-medium text-slate-700 truncate max-w-[250px] sm:max-w-sm">
                         {viewingReport.file_url.split('/').pop()}
                       </span>
@@ -289,7 +303,7 @@ export default function UserDashboardClient({ reports, user }: UserDashboardClie
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold rounded-lg border border-sky-200 transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-semibold rounded-lg border border-orange-200 transition-all"
                     >
                       <Download className="h-4 w-4" />
                       Download

@@ -33,6 +33,7 @@ export default async function UserDashboardPage() {
     solution: r.solution,
     file_url: r.file_url,
     created_by: r.created_by,
+    is_draft: r.is_draft,
     is_deleted_by_user: r.is_deleted_by_user,
     is_deleted_by_admin: r.is_deleted_by_admin,
     created_at: r.created_at.toISOString(),

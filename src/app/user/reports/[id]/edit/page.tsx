@@ -43,6 +43,8 @@ export default async function EditReportPage({ params }: PageProps) {
     category: report.category,
     description: report.description,
     solution: report.solution,
+    file_url: report.file_url,
+    is_draft: report.is_draft,
   };
 
   return (

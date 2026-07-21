@@ -13,7 +13,8 @@ import {
   LogOut,
   Menu,
   X,
-  User as UserIcon
+  User as UserIcon,
+  FileEdit
 } from 'lucide-react';
 
 interface NavItem {
@@ -48,9 +49,21 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
     { name: 'My Dashboard', href: '/user/dashboard', icon: LayoutDashboard },
     { name: 'Knowledge Feed', href: '/user/reports', icon: ShieldAlert },
     { name: 'Log New Incident', href: '/user/reports/new', icon: PlusCircle },
+    { name: 'Draft Reports', href: '/user/reports/drafts', icon: FileEdit },
   ];
 
   const navigation = user.role === 'admin' ? adminNavigation : userNavigation;
+
+  const isNavItemActive = (itemHref: string) => {
+    if (pathname === itemHref) return true;
+    if (!pathname.startsWith(itemHref + '/')) return false;
+    return !navigation.some(
+      (other: NavItem) =>
+        other.href !== itemHref &&
+        (pathname === other.href || pathname.startsWith(other.href + '/')) &&
+        other.href.length > itemHref.length
+    );
+  };
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
@@ -58,13 +71,8 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 shadow-sm z-20">
         <div className="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
           {/* Logo Section */}
-          <div className="flex items-center flex-shrink-0 px-6 gap-3 mb-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 border border-sky-200 text-sky-600">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <span className="text-lg font-bold bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">
-              Incident KB
-            </span>
+          <div className="flex items-center justify-center flex-shrink-0 px-2 mb-5 pb-3 border-b border-slate-100/80">
+            <img src="/logo.png" alt="Inotech Solution Incident Report" className="h-20 w-full object-contain" />
           </div>
 
           {/* User Profile Section */}
@@ -89,7 +97,7 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
           {/* Navigation Links */}
           <nav className="flex-1 px-4 space-y-1">
             {navigation.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+              const isActive = isNavItemActive(item.href);
               const Icon = item.icon;
               return (
                 <Link
@@ -97,11 +105,11 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
                   href={item.href}
                   className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all gap-3 ${
                     isActive
-                      ? 'bg-sky-50 text-sky-700 font-semibold border-l-4 border-sky-600 shadow-xs'
+                      ? 'bg-orange-50 text-orange-700 font-semibold border-l-4 border-orange-600 shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  <Icon className={`h-5 w-5 ${isActive ? 'text-sky-600' : 'text-slate-400 group-hover:text-slate-600'}`} />
+                  <Icon className={`h-5 w-5 ${isActive ? 'text-orange-600' : 'text-slate-400 group-hover:text-slate-600'}`} />
                   {item.name}
                 </Link>
               );
@@ -127,11 +135,8 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
       <div className="flex flex-col flex-1 md:pl-64 h-full relative z-10">
         {/* Mobile Header */}
         <header className="md:hidden flex items-center justify-between h-16 px-4 bg-white border-b border-slate-200 shadow-xs">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 border border-sky-200 text-sky-600">
-              <ShieldAlert className="h-4 w-4" />
-            </div>
-            <span className="font-bold text-slate-900">Incident KB</span>
+          <div className="flex items-center">
+            <img src="/logo.png" alt="Inotech Solution Incident Report" className="h-11 w-auto max-w-[200px] object-contain" />
           </div>
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -142,7 +147,7 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
         </header>
 
         {/* Main Content Section */}
-        <main className="flex-1 overflow-y-auto focus:outline-none p-4 md:p-8 bg-slate-50">
+        <main className="flex-1 flex flex-col min-h-0 overflow-hidden focus:outline-none p-4 md:p-8 bg-slate-50">
           {children}
         </main>
       </div>
@@ -168,13 +173,8 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
             </div>
 
             <div className="flex-1 h-0 pt-5 pb-4 overflow-y-auto">
-              <div className="flex-shrink-0 flex items-center px-4 gap-3 mb-6">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 border border-sky-200 text-sky-600">
-                  <ShieldAlert className="h-5 w-5" />
-                </div>
-                <span className="text-lg font-bold bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">
-                  Incident KB
-                </span>
+              <div className="flex-shrink-0 flex items-center justify-center px-4 mb-6">
+                <img src="/logo.png" alt="Inotech Solution Incident Report" className="h-14 w-full object-contain" />
               </div>
 
               {/* User Profile */}
@@ -198,7 +198,7 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
 
               <nav className="px-2 space-y-1">
                 {navigation.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                  const isActive = isNavItemActive(item.href);
                   const Icon = item.icon;
                   return (
                     <Link
@@ -207,7 +207,7 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
                       onClick={() => setMobileMenuOpen(false)}
                       className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all gap-3 ${
                         isActive
-                          ? 'bg-sky-50 text-sky-700 font-semibold border-l-4 border-sky-600'
+                          ? 'bg-orange-50 text-orange-700 font-semibold border-l-4 border-orange-600'
                           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                       }`}
                     >

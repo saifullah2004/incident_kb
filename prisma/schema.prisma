@@ -34,6 +34,7 @@ model Report {
   solution            String        @db.Text
   file_url            String?       @db.VarChar(255)
   created_by          Int
+  is_draft            Boolean       @default(false)
   is_deleted_by_user  Boolean       @default(false)
   is_deleted_by_admin Boolean       @default(false)
   created_at          DateTime      @default(now())

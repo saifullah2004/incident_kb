@@ -57,16 +57,16 @@ export default async function AdminDashboardPage() {
       name: 'Total Active Reports',
       value: totalReports,
       icon: ShieldAlert,
-      color: 'text-sky-600',
-      bgColor: 'bg-sky-50 border-sky-200'
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50 border-orange-200'
     },
     {
       name: 'Registered Users',
       value: totalUsers,
       description: `${activeUsersCount} active / ${inactiveUsersCount} inactive`,
       icon: Users,
-      color: 'text-indigo-600',
-      bgColor: 'bg-indigo-50 border-indigo-200'
+      color: 'text-amber-600',
+      bgColor: 'bg-amber-50 border-amber-200'
     },
     {
       name: 'User-Retracted Reports',
@@ -80,8 +80,8 @@ export default async function AdminDashboardPage() {
       name: 'System Logs Count',
       value: await prisma.activityLog.count(),
       icon: Activity,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50 border-purple-200'
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50 border-orange-200'
     }
   ];
 
@@ -127,12 +127,12 @@ export default async function AdminDashboardPage() {
           <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm lg:col-span-2 flex flex-col">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <Activity className="h-5 w-5 text-sky-600" />
+                <Activity className="h-5 w-5 text-orange-600" />
                 Recent System Activity
               </h2>
               <Link
                 href="/admin/activity-log"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors"
               >
                 Full Audit Trail
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -197,7 +197,7 @@ export default async function AdminDashboardPage() {
                                     {actionText}
                                   </span>{' '}
                                   {log.report && (
-                                    <span className="font-medium text-sky-700">"{log.report.title}"</span>
+                                    <span className="font-medium text-orange-700">"{log.report.title}"</span>
                                   )}
                                 </p>
                               </div>
@@ -222,7 +222,7 @@ export default async function AdminDashboardPage() {
           <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-6">
-                <Database className="h-5 w-5 text-indigo-600" />
+                <Database className="h-5 w-5 text-orange-600" />
                 Quick Operations
               </h2>
               <div className="space-y-4">
@@ -234,7 +234,7 @@ export default async function AdminDashboardPage() {
                     <span className="block text-sm font-semibold text-slate-800">User Control</span>
                     <span className="block text-xs text-slate-500">Add employees, activate/deactivate logs</span>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-sky-600 transition-colors" />
+                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-orange-600 transition-colors" />
                 </Link>
                 <Link
                   href="/admin/reports"
@@ -244,7 +244,7 @@ export default async function AdminDashboardPage() {
                     <span className="block text-sm font-semibold text-slate-800">Knowledge Moderation</span>
                     <span className="block text-xs text-slate-500">Review, restore, and delete incident reports</span>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-sky-600 transition-colors" />
+                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-orange-600 transition-colors" />
                 </Link>
                 <Link
                   href="/admin/activity-log"
@@ -254,7 +254,7 @@ export default async function AdminDashboardPage() {
                     <span className="block text-sm font-semibold text-slate-800">System Logs</span>
                     <span className="block text-xs text-slate-500">View and audit all historical logs</span>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-sky-600 transition-colors" />
+                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-orange-600 transition-colors" />
                 </Link>
               </div>
             </div>
