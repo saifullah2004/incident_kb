@@ -147,7 +147,7 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
         </header>
 
         {/* Main Content Section */}
-        <main className="flex-1 flex flex-col min-h-0 overflow-hidden focus:outline-none p-4 md:p-8 bg-slate-50">
+        <main className="flex-1 flex flex-col min-h-0 overflow-y-auto focus:outline-none p-4 md:p-8 bg-slate-50">
           {children}
         </main>
       </div>
